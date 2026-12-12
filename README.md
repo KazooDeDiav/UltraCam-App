@@ -3,7 +3,7 @@
 </p><p align="center">
 </p><p align="center">
   <img src="https://img.shields.io/badge/Platform-Android-brightgreen?style=for-the-badge&logo=android" />
-  <img src="https://img.shields.io/badge/Category-Text%20Editor-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/single--file-HTML-e34f26?style=flat-square&logo=html5&logoColor=white" />
   <img src="https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge" />
 </p>
 
