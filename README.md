@@ -1,4 +1,13 @@
-# UltraCam
+  # UltraCam
+ <h1 align="center"> AndroidCodex</h1><p align="center">
+  <b>A Modern, Lightweight & Powerful Text Editor for Android</b>
+</p><p align="center">
+  Write Your Ideas. Edit Your Files. Build Your Creativity.
+</p><p align="center">
+  <img src="https://img.shields.io/badge/Platform-Android-brightgreen?style=for-the-badge&logo=android" />
+  <img src="https://img.shields.io/badge/Category-Text%20Editor-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge" />
+</p>
 
 A professional, single-file camera application for modern web browsers and WebView-based Android wrappers.
 
