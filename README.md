@@ -1,136 +1,205 @@
+<div align="center">
 
-ULTRACAM
-Capture your perspective.
-A modern, mobile-first camera experience powered by Web APIs, WebGL 2, and a custom Liquid Glass interface.
+# 📸 UltraCam
 
-￼ ￼ ￼ ￼ 
+**Kamera web profesional dalam satu file HTML.**
+LUT 3D asli tertanam · WebGL 2 preview real-time · Liquid Glass UI · Zero dependency.
 
-A camera project built for people who love control, color, and a clean shooting experience.
+![Single File](https://img.shields.io/badge/single--file-HTML-e34f26?style=flat-square&logo=html5&logoColor=white)
+![WebGL 2](https://img.shields.io/badge/WebGL-2-990000?style=flat-square&logo=webgl&logoColor=white)
+![No Build](https://img.shields.io/badge/build-none-10b981?style=flat-square)
+![Offline](https://img.shields.io/badge/offline-ready-3b82f6?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-8b5cf6?style=flat-square)
 
-✨ About UltraCam
-UltraCam is a mobile-first camera application built in a single HTML project. It combines a live camera preview, photo and video capture, embedded color LUTs, creative filters, composition tools, a built-in media gallery, and deeply customizable settings.
-The interface uses a refined Liquid Glass visual language: translucent surfaces, soft highlights, fluid interactions, and a minimal dark camera workspace. The camera experience stays front and center while the tools remain easy to reach.
-More than a camera layout — UltraCam brings camera controls, creative color, and device diagnostics into one compact experience.
-🚀 Highlights
-📷 Six shooting modes
-Switch between six dedicated shooting modes:
-Mode
-What it does
-PHOTO
-Capture still photos.
-VIDEO
-Record video with microphone audio when permitted.
-CINEMATIC
-Uses a 16:9 framing preset and a 24 FPS target.
-PORTRAIT
-Adds a simulated background-blur preview effect.
-NIGHT
-Applies a brighter preview treatment for night scenes.
-PRO
-Exposes manual controls such as ISO, shutter speed, color temperature, and focus distance when the device supports them.
-🎨 Built-in color lab
-17 embedded 3D LUT presets — stored directly inside the HTML project, with no separate LUT download required.
-WebGL 2 color processing for the live LUT preview and supported capture paths.
-Adjustable LUT intensity for dialing in the look.
-Creative filters: Original, Vivid, Dramatic, Mono, Noir, Warm, Cool, and Ultra.
-LUT examples include Apple Log 2 Restore, Canon V1 (Log), Kodak 64, Cinematic Film, and Blue HD.
-🎛️ Camera controls
-Front and rear camera switching.
-Hardware zoom when exposed by the device, with digital crop zoom as a fallback.
-Pinch-to-zoom and tap-to-focus options.
-Exposure compensation and torch/flash controls when supported.
-Multiple framing ratios: 9:16, 3:4, 1:1, 16:9, and full screen.
-Shutter timer presets and composition grid controls.
-Front-camera mirror preview option.
-🎯 Composition & exposure tools
-Golden-ratio guide lines.
-Diagonal composition guides.
-Center crosshair.
-90% safe-frame guide.
-Horizon level using the phone's motion sensors, when available.
-Live histogram and exposure-warning overlay.
-🗂️ Built-in gallery & media handling
-Internal gallery for captured photos and videos.
-Media stored locally through IndexedDB in the app's browser/WebView storage.
-Preview, share, download to the device, and delete individual media items.
-Optional automatic download after capture.
-JPEG photo-quality presets and customizable filename prefixes.
-⚡ Performance controls
-AUTO, QUALITY, and SMOOTH performance modes.
-Preview graphics and frame-rate controls.
-Optional performance monitor for camera frames, LUT rendering, and recording-frame measurements.
-Lightweight UI option to reduce blur and shadows without intentionally lowering photo/video output quality.
-Adaptive LUT-preview scaling when the device is under load.
-Optional screen wake lock to help prevent the screen from sleeping during use.
-🧊 A customizable interface
-Choose a visual style that fits your setup:
-Glass Morphism
-Liquid Glass
-Aurora
-Dark
-White
-Additional interface options include adjustable control size, accent colors, haptic feedback, motion/animation controls, and automatic control hiding. A settings search field helps you jump to a setting without manually browsing every section.
-🧰 Profiles, diagnostics & maintenance
-Save and reuse shooting profiles with camera preferences, filters, ratios, timer, grid, and other options.
-Generate and copy a device capability report.
-Inspect supported browser features such as camera access, MediaRecorder, WebGL 2, IndexedDB, and Wake Lock.
-View and clear the app's locally stored JavaScript error log.
-Back up and restore app preferences using text.
-Reset preferences without intentionally deleting the media gallery or embedded LUT data.
-📥 Download UltraCam
-You can get the project directly from this GitHub repository:
-Option 1 — Download the HTML file
-Open UltraCam-Tools-Settings.html in the repository.
-Select Raw (or the download icon, if shown).
-Save the HTML file to your device.
-Option 2 — Download the whole project
-Open the repository's main page.
-Tap Code.
-Select Download ZIP.
-Extract the ZIP file and open UltraCam-Tools-Settings.html.
-The main app file is UltraCam-Tools-Settings.html. If you rename it to index.html for web hosting, update the filename wherever your project or packaging setup expects the original name.
-📱 Running on Android
-UltraCam is an HTML-based camera project and can be used in a compatible mobile browser or packaged inside an Android WebView.
-Open UltraCam from a secure web origin (HTTPS is recommended) or a correctly configured Android WebView.
-Allow Camera and Microphone permissions when prompted.
-Tap Izinkan & Mulai to start the camera.
-Open Tools → Pengaturan to customize the camera and interface.
-For an Android WebView wrapper, the host app must correctly handle camera/microphone permission requests and enable the web features required by the project, including JavaScript, media capture, WebGL 2, and local web storage.
-🧩 Technology
-Technology
-Role in UltraCam
-HTML5
-App structure and camera interface
-CSS
-Responsive layout, Liquid Glass styling, and animations
-JavaScript
-Camera controls, capture workflow, gallery, and settings
-getUserMedia()
-Live camera and microphone streams
-MediaRecorder
-Video recording where supported
-WebGL 2
-GPU-accelerated LUT preview and color processing
-IndexedDB
-Local photo/video gallery storage
-Screen Wake Lock API
-Optional keep-screen-awake behavior
-Device sensor APIs
-Optional horizon-level information
-⚠️ Compatibility notes
-UltraCam uses browser and device APIs. The features available can vary by Android version, browser, WebView implementation, camera hardware, and permissions.
-Manual ISO, shutter, focus, white balance, torch, and hardware zoom controls appear only when the device exposes the required capabilities.
-LUT processing requires WebGL 2. Devices without WebGL 2 can still use the camera's other supported features, but LUT processing will not be available.
-Video recording depends on MediaRecorder and the formats supported by the current browser/WebView.
-Digital zoom is a crop, not optical magnification. Hardware zoom is used only when the camera exposes it.
-Automatic download behavior depends on the browser or WebView's download handling.
-Performance and output results depend on the device's camera, GPU, encoder, memory, and available storage.
-🔐 Permissions & local media
-UltraCam requests camera access for photo/video capture and microphone access for video audio. Captured media is stored in the app's local IndexedDB gallery. The optional automatic-save setting also triggers a device download; actual download handling depends on the browser or Android WebView wrapper.
-🛠️ Project structure
-.
-├── README.md
-└── UltraCam-Tools-Settings.html
-The main application, styling, JavaScript logic, and embedded LUT data are contained in the HTML file.
+</div>
 
-ULTRACAM  ·  Create. Capture. Keep the moment.
+---
+
+## ✨ Tentang
+
+**UltraCam** adalah aplikasi kamera berbasis web yang dibungkus dalam **satu file `index.html`** — tanpa framework, tanpa bundler, tanpa server, tanpa file eksternal. Semua berjalan di WebView/Web Browser modern dengan performa GPU penuh.
+
+Cocok untuk konverter APK (WebView → Android), PWA, atau host statis apa pun. Buka file, izinkan kamera, langsung memotret.
+
+> **Filosofi:** satu file, semua fitur. Tanpa tracker, tanpa telemetri, tanpa cloud. Foto dan video diproses **100% di perangkat**.
+
+---
+
+## 🚀 Fitur Unggulan
+
+### 🎨 Render & Warna
+- **LUT 3D asli tertanam permanen** — grid 33³, float32 Base64, verifikasi **CRC32** saat load. Tanpa file `.cube` eksternal, tanpa `fetch()`.
+- **Preview LUT live via WebGL 2** — `sampler3D` + trilinear interpolation, akurat per piksel.
+- **Jalur rekam GPU** — frame dirender sekali; tidak ada render LUT ganda saat recording (hemat CPU & baterai).
+- **LUT dibakar ke JPEG** — hasil akhir sudah ber-LUT, bukan cuma preview.
+- **Deteksi korupsi LUT** otomatis dengan fallback aman.
+
+### 🎛️ Mode & Kontrol
+- **6 mode**: `SINEMATIK · VIDEO · FOTO · POTRET · NIGHT · PRO`
+- Pemilih **multi-lensa** + zoom digital & pinch.
+- **Tap to focus**, **pinch to zoom** (bisa dimatikan).
+- Rasio **3:4 · 4:3 · 1:1 · 16:9 · 9:16 · full**.
+- **Timer** (off/3s/10s), **flash**, **grid**, **cermin kamera depan**.
+- **Tombol volume sebagai rana** (jika WebView meneruskan keyevent).
+
+### 🧊 Liquid Glass UI
+- **5 tema**: Glassmorphism · Liquid Glass · Aurora · Gelap · Putih.
+- Efek kaca berlapis (`backdrop-filter`) + kilau conic-gradient.
+- **Animasi pause otomatis** saat recording atau mode ringan.
+- **Skala UI** (85–115%) & **warna aksen** kustom.
+- Semua animasi hanya menyentuh chrome UI — **tidak pernah menyentuh frame kamera**.
+
+### 🖼️ Galeri & Penyimpanan
+- Galeri **IndexedDB** built-in (foto + video).
+- Simpan ke HP · Bagikan (Web Share API) · Hapus per item.
+- **Auto-save** opsional.
+- **Persistent storage** via `navigator.storage.persist()`.
+
+### 🛠️ Utilitas Pro
+- **Overlay bidik**: golden ratio · diagonal · center cross · safe area 90% · horizon level (sensor) · histogram + zebra exposure.
+- **Monitor performa**: incoming FPS, LUT render, recorded frames.
+- **Profil pemotretan** — simpan & panggil cepat seluruh kombinasi setting.
+- **Backup / restore preferensi** via teks.
+- **Laporan kemampuan perangkat** (WebView, WebGL 2, kamera, zoom, fokus, exposure).
+- **Error log** lokal (40 entri terakhir).
+- **Screen Wake Lock**, **haptic feedback**, **monitor penyimpanan**.
+
+---
+
+## 🧰 Stack Teknis
+
+| Lapisan | Teknologi |
+|---|---|
+| UI | HTML + CSS murni (`@property`, `backdrop-filter`, custom properties) |
+| Render LUT | **WebGL 2** (`sampler3D`, fragment shader) |
+| Kamera | `MediaDevices.getUserMedia` |
+| Rekaman | `MediaRecorder` + `canvas.captureStream` |
+| Penyimpanan | **IndexedDB** |
+| Sensor | `DeviceOrientationEvent` |
+| Lainnya | Screen Wake Lock · Web Share · Haptics · WebAudio (shutter) |
+| Build | **Tidak ada.** Satu file, langsung jalan. |
+
+---
+
+## 📦 Instalasi
+
+### Opsi 1 — Buka langsung
+```bash
+git clone https://github.com/USERNAME/ultracam.git
+cd ultracam
+open index.html        # macOS
+start index.html       # Windows
+xdg-open index.html    # Linux
+```
+
+> ⚠️ Kamera **hanya berfungsi di `https://` atau `localhost`**. Untuk uji lokal:
+> ```bash
+> python3 -m http.server 8000
+> # buka http://localhost:8000
+> ```
+
+### Opsi 2 — Konversi ke APK
+Bungkus `index.html` dengan WebView (Android Studio / Capacitor / WebView→APK converter). Aktifkan:
+- `setJavaScriptEnabled(true)`
+- `setMediaPlaybackRequiresUserGesture(false)`
+- Izin: `CAMERA`, `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE`
+- `onShowFileChooser` untuk dukungan simpan file.
+
+### Opsi 3 — Host statis
+Drop file ke **GitHub Pages / Netlify / Vercel / Cloudflare Pages** — selesai.
+
+---
+
+## 🎯 Cara Pakai Singkat
+
+| Aksi | Hasil |
+|---|---|
+| **Tap preview** | Fokus kamera (jika didukung) |
+| **Pinch dua jari** | Zoom in/out |
+| **Geser pil lensa** | Ganti kamera |
+| **Ikon ⚙ di menu 9 titik** | Buka Pengaturan lengkap |
+| **Ikon filter di top bar** | Aktif / matikan LUT |
+| **Tombol rana (tap)** | Foto · di mode video mulai rekam |
+| **Tombol rana (tekan lama)** | Rana cepat / burst (opsional) |
+
+---
+
+## ⚙️ Pengaturan Inti
+
+Semua tersimpan otomatis di `localStorage` dan bisa dicadangkan lewat **Diagnostik → Cadangan preferensi**.
+
+- 🎨 **Style UI** — Morphism / Liquid / Aurora / Dark / White
+- ⚡ **Mode ringan** & **animasi UI**
+- 📷 **Kamera awal** · **zoom maks** · **zoom awal** · **rasio default** · **filter default**
+- 🎥 **Kualitas video** (Hemat / Standar / Tinggi) · **batas durasi**
+- 📸 **Kualitas JPEG** · **cap tanggal** · **suara rana** · **awalan nama file**
+- 🧭 **Overlay** (golden / diag / safe / level / histogram)
+- 🎛️ **Auto-hide kontrol** · **aksen warna** · **skala UI**
+- 💾 **Persistent storage** · **peringatan ruang rendah**
+
+---
+
+## 🌐 Kompatibilitas
+
+| Browser | Status |
+|---|---|
+| Chrome / Edge (desktop & Android) | ✅ Penuh |
+| Safari (iOS 17+) | ✅ Penuh (WebGL 2 + LUT) |
+| Samsung Internet | ✅ Penuh |
+| Firefox (desktop) | ⚠️ LUT ok, `backdrop-filter` terbatas |
+| WebView lama (Android < 8) | ❌ Tidak disarankan |
+
+> **Cek otomatis:** Pengaturan → Diagnostik → **Buat laporan** untuk skor kompatibilitas perangkatmu.
+
+---
+
+## 🔒 Privasi
+
+- ❌ Tanpa analytics, tracker, atau request jaringan.
+- ✅ Kamera, LUT, dan file foto/video diproses **di perangkat**.
+- ✅ File disimpan di **IndexedDB**, bukan server.
+- ✅ Tidak ada izin lokasi, kontak, atau sensor di luar kebutuhan.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Multi-LUT (loader `.cube` drag & drop)
+- [ ] Ekspor RAW / DNG (bila WebCodecs memungkinkan)
+- [ ] Audio meter real-time
+- [ ] Impor log profile
+- [ ] Batch export galeri
+
+---
+
+## 🤝 Kontribusi
+
+PR & issue sangat diterima!
+
+```bash
+git checkout -b feat/nama-fitur
+git commit -m "feat: tambah fitur X"
+git push origin feat/nama-fitur
+```
+
+Buka PR dengan deskripsi jelas. Fitur besar → diskusikan dulu lewat Issue.
+
+---
+
+## 📄 Lisensi
+
+**MIT License** — bebas dipakai, dimodifikasi, didistribusikan, termasuk komersial.
+
+```
+Copyright (c) 2025 UltraCam Contributors
+```
+
+---
+
+<div align="center">
+
+**Dibuat dengan ☕, bukan dengan framework.**
+
+⭐ Bintang repo ini jika membantu.
+
+</div>
