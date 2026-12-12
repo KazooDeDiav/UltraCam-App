@@ -1,8 +1,6 @@
-  # UltraCam
- <h1 align="center"> AndroidCodex</h1><p align="center">
-  <b>A Modern, Lightweight & Powerful Text Editor for Android</b>
+ <h1 align="center"> UltraCam </h1><p align="center">
+  <b>A Modern, Lightweight & Powerful Cinematic Photo</b>
 </p><p align="center">
-  Write Your Ideas. Edit Your Files. Build Your Creativity.
 </p><p align="center">
   <img src="https://img.shields.io/badge/Platform-Android-brightgreen?style=for-the-badge&logo=android" />
   <img src="https://img.shields.io/badge/Category-Text%20Editor-blue?style=for-the-badge" />
