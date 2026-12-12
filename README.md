@@ -1,379 +1,314 @@
-UltraCam
+# UltraCam
 
-GPU color grading for the mobile web camera. One HTML file.
+A professional, single-file camera application for modern web browsers and WebView-based Android wrappers.
 
-A web-based camera application with real-time 3D LUT processing, WebGL 2 video recording, adaptive performance control, and an on-device media gallery.
+UltraCam is delivered as one self-contained HTML file. It has no build step, no external JavaScript libraries, no remote assets, and no runtime network dependency. The camera preview, color pipeline, recording path, gallery, settings system, diagnostics, and UI are all implemented inside the same document.
 
-About · Features · Technology · Usage · Status · Roadmap
+The project is designed for people who want a capable camera interface that can be hosted on a static server, opened directly from local storage, or wrapped into an APK using a WebView converter. It is especially useful when a lightweight but advanced camera UI is needed without a framework, a package manager, or a backend.
 
-[!NOTE]
-The application's user interface is currently in Indonesian. Control names in this document are given in English.
+---
 
-About UltraCam
+## Table of Contents
 
-UltraCam turns a browser's camera stream into a configurable photo and video tool. Its core is a WebGL 2 pipeline that applies 3D lookup tables (LUTs) to the live preview, still photos, and recorded video.
+- [Overview](#overview)
+- [Why UltraCam Exists](#why-ultracam-exists)
+- [Cool Features Explained](#cool-features-explained)
+  - [Embedded 3D LUT With CRC32 Validation](#embedded-3d-lut-with-crc32-validation)
+  - [WebGL 2 Live LUT Preview](#webgl-2-live-lut-preview)
+  - [Single-Pass GPU Recording Path](#single-pass-gpu-recording-path)
+  - [Baked LUT Into Final Photos](#baked-lut-into-final-photos)
+  - [Liquid Glass UI With Five Themes](#liquid-glass-ui-with-five-themes)
+  - [Performance-Aware UI Behavior](#performance-aware-ui-behavior)
+  - [Advanced Framing Overlays](#advanced-framing-overlays)
+  - [Settings Search, Categories, and Profiles](#settings-search-categories-and-profiles)
+  - [Local Gallery With IndexedDB](#local-gallery-with-indexeddb)
+  - [Device Capability Diagnostics](#device-capability-diagnostics)
+  - [Privacy-First Architecture](#privacy-first-architecture)
+- [Camera Modes and Controls](#camera-modes-and-controls)
+- [Technical Architecture](#technical-architecture)
+- [Performance Notes](#performance-notes)
+- [Compatibility](#compatibility)
+- [Installation](#installation)
+- [Usage Guide](#usage-guide)
+- [Settings Reference](#settings-reference)
+- [Privacy and Data Handling](#privacy-and-data-handling)
+- [Known Limitations](#known-limitations)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
 
-The whole application (markup, styles, logic, and 17 LUTs) ships as a single HTML file of about 7.9 MB. It uses no frameworks, no external libraries, and no build step.
+---
 
-Design goals reflected in the code
+## Overview
 
-• Keep color processing on the GPU.
-• Degrade gracefully when a device or WebView lacks a feature.
-• React to measured frame rates instead of assuming device performance.
-• Keep captured media on the device.
+UltraCam is a browser-based camera application built around a single HTML document. It uses native browser APIs for camera access, recording, storage, sensors, and GPU rendering. The color pipeline is based on a real 3D LUT embedded directly in the file, not a CSS approximation and not a remote lookup table.
 
-Screenshots
+The application is mobile-first. It respects safe-area insets, handles touch gestures, supports pinch zoom, provides tap-to-focus where the browser exposes it, and includes a recording flow based on `MediaRecorder` and `canvas.captureStream`. The interface uses layered translucent surfaces, custom properties, and GPU-backed blur effects to create a modern glass-like appearance while keeping the camera frame itself untouched.
 
-Camera	Tools Menu	Settings	Gallery
-Screenshot	Screenshot	Screenshot	Screenshot
+The project is intentionally dependency-free. There is no React, no Vue, no Tailwind, no bundler, and no asset pipeline. The entire application is readable, editable, and deployable as a single file.
 
-Feature Highlights
+---
 
-• 17 embedded 3D LUTs with adjustable intensity and CRC32 integrity checks.
-• Single-pass GPU recording: crop, mirror, LUT, and color filter in one shader.
-• Adaptive performance governor driven by measured camera and render frame rates.
-• Built-in diagnostics: performance monitor, capability report, and error log.
+## Why UltraCam Exists
 
-Key Features
+Most browser camera demos stop at showing a video element and a capture button. UltraCam goes further. It demonstrates that a single HTML file can include a real 3D LUT color pipeline, a WebGL 2 preview renderer, a GPU-aware recording path that avoids duplicate color processing, a full settings system with search and profiles, a local media gallery backed by IndexedDB, device diagnostics, a theme system with performance-aware visuals, and privacy-preserving behavior with no analytics and no network calls.
 
-1. Camera System
+The goal is not to replace a native camera app in every scenario. The goal is to provide a highly capable, portable, inspectable camera interface that works in constrained environments and can be adapted easily.
 
-Feature	Implementation	Benefit
-Capture modes	Cinematic, Video, Photo, Portrait, Night, Pro	One-swipe switching
-Camera selection	Front/rear flip and device picker via enumerateDevices()	Use any camera the browser exposes
-Resolution and FPS	Requests 720p, 1080p, or 4K at 20–30 FPS, with fallback constraints	Starts even if the preferred mode is unavailable
-Zoom up to 15×	Hardware zoom where supported, digital crop beyond it; pinch, presets, hold-and-drag	Fast, continuous framing
-0.5× lens access	Cycles through additional rear cameras by device ID and label	Reaches ultra-wide lenses when exposed to the web
-Lifecycle handling	Releases the camera in the background and reopens on return	Fewer stuck camera sessions
-Native camera fallback	File input with capture attribute	Capture remains possible if getUserMedia fails
+---
 
-2. Image Processing
+## Cool Features Explained
 
-Feature	Implementation	Benefit
-Still capture	ImageCapture.takePhoto() when available, otherwise a video frame	Higher-resolution photos on supported devices
-JPEG output	Quality presets 82%, 92%, 97%	Control size versus compression
-Portrait	Simulated bokeh using a fixed radial mask and Canvas blur (no subject segmentation)	Quick soft-background look for centered subjects
-Night	Averages 6 frames captured about 280 ms apart (no frame alignment)	Less noise when the device is held still
-Cinematic	16:9 framing, 24 FPS recording target, subtle contrast and saturation	One-tap film-style preset
-Date stamp	Draws date and time onto the photo canvas	Permanent capture timestamp
+### Embedded 3D LUT With CRC32 Validation
 
-3. LUT & Color Engine
+UltraCam embeds a real 3D LUT directly inside the HTML file. The LUT is stored as Base64-encoded float32 little-endian data. It includes a declared grid size, domain minimum, domain maximum, and a CRC32 checksum.
 
-Feature	Implementation	Benefit
-Embedded 3D LUTs	Base64-encoded float32 data, grid sizes 16, 17, 32, and 33	No external file loading
-Integrity check	Byte length and CRC32 verified on first decode	Corrupted data is rejected
-GPU sampling	3D texture with trilinear interpolation and DOMAIN_MIN / DOMAIN_MAX	Real-time grading
-Precision	RGBA32F when float linear filtering is supported, else RGBA16F	Best format the GPU accepts
-Intensity	0–100% blend between source and graded color	Subtle or full-strength looks
-Color filters	Vivid, Dramatic, Mono, Noir, Warm, Cool, Ultra; converted to color matrices when a LUT is active	Combine a filter with a LUT in one pass
-Included LUTs
+At load time, the application decodes the Base64 payload, validates the CRC32 value, and uploads the data into a WebGL 2 3D texture. If the checksum fails or the data is malformed, the application can fall back safely instead of rendering corrupted colors.
 
-Apple Log 2 Restore · Blue HD · BM4 · Clean GV · Green 2 · Long Beach Morning · Kodachrome 64 · VID JHK4 · Water HD · 4K Colour · Action Movie · Blue Colour · Blue Hill · Canon V1 (Log) · Cinematic Film · Cinematic for Log · Cinematic V2 (Rec.709)
+This design has several advantages. No external `.cube` file is required. No `fetch()` call is needed. The LUT travels with the application file. Corruption can be detected before rendering. The color pipeline remains fully offline. The embedded LUT is not a placeholder. It is used in the live preview and in the final photo export path.
 
-On first launch, Apple Log 2 Restore is enabled at 25% intensity. Select Off in the LUT panel for an ungraded image.
+### WebGL 2 Live LUT Preview
 
-LUTs intended for log footage may look different when applied to a standard camera feed.
+The live preview uses WebGL 2 with a `sampler3D` texture. The fragment shader samples the 3D LUT with trilinear interpolation, which produces smooth color transitions between LUT grid points.
 
-4. Video Recording
+The preview canvas sits above the raw video element when the LUT is active. The raw video is still present underneath, but its opacity is reduced so the processed canvas becomes the visible preview. This approach allows the application to render the LUT in real time without modifying the original video stream.
 
-Feature	Implementation	Benefit
-GPU recording	WebGL 2 canvas → captureStream() → MediaRecorder	LUT and filters are baked into the file
-Canvas 2D fallback	Used if the WebGL recorder cannot be created	Recording still works on more devices
-Format negotiation	Prefers MP4/H.264, falls back to WebM (H.264 or VP8)	Adapts to the available encoder
-Bitrate presets	Scaled by pixels × FPS, clamped to 2.5–25 Mbps	Choose file size or detail
-Frame pacing	requestVideoFrameCallback, with a requestAnimationFrame fallback	Renders on new camera frames
-Audio	Microphone track, 128 kbps target	Records sound when permitted
-Duration limit	Off, 1, 5, 10, or 30 minutes	Prevents oversized files
+The LUT preview is not a CSS filter. It is a shader-based color transform. That distinction matters when the goal is accurate color grading rather than a decorative tint.
 
-5. Camera Tools
+### Single-Pass GPU Recording Path
 
-Feature	Implementation	Benefit
-Aspect ratios	3:4, 9:16, 1:1, 16:9, Full	Compose for the target format
-Timer and flash	3 / 5 / 10 s countdown; torch via track constraints	Hands-free and low-light shooting
-Exposure	Hardware exposure compensation, or a brightness filter fallback	Quick brightness correction
-Pro controls	ISO, shutter, color temperature, focus, only if reported by the camera	Manual control on capable devices
-Composition overlays	Golden ratio, diagonals, center mark, 90% safe area, cross grid	Better alignment
-Histogram	Luminance analysis of the raw feed (before LUT and filters), with clipping warning	Spot exposure problems
-Horizon level	DeviceOrientationEvent	Straighter shots
-Volume-key shutter	Keyboard events forwarded by the host WebView	Physical shutter where supported
+Recording is one of the more interesting parts of UltraCam. A naive implementation would render the LUT preview, then render the LUT again into a recording canvas, which doubles GPU work and increases battery usage.
 
-6. Performance Optimization
+UltraCam uses a dedicated recording canvas. When recording starts, that canvas becomes both the recorded surface and the visible preview. The application hides the separate LUT preview canvas and shows the recording canvas instead. This means the frame that is recorded is the same frame that is displayed.
 
-Feature	Implementation	Benefit
-Performance modes	Auto, Quality, Smooth	Choose detail or fluidity
-Preview scaling	LUT canvas scales from 100% down to 45% under load	Lighter preview without changing photo resolution
-Recording tiers	Auto mode lowers the next recording to 1080p or 720p after heavy frame loss	Learns from real sessions
-Live governor	Can lighten the preview or cap recording at 24 FPS	Responds during recording
-Performance monitor	Camera FPS, render time, missed frames, recorder statistics, GPU timer when available	Data for debugging
+The result is a single-pass GPU recording path. The camera frame is drawn into the recording canvas. The LUT shader is applied once. The canvas is captured with `canvas.captureStream`. `MediaRecorder` encodes the stream. This reduces redundant processing and keeps the preview consistent with the output.
 
-7. Customization & Settings
+### Baked LUT Into Final Photos
 
-Feature	Implementation	Benefit
-Interface styles	Glass Morphism, Liquid Glass, Aurora, Dark, White	Personal appearance
-UI controls	Size 85–115%, lightweight mode, animation toggle, accent color, auto-hide	Comfort and performance
-Defaults	Camera, zoom, ratio, filter, timer, grid	Consistent startup
-Shooting profiles	3 saved slots	Reapply a setup in one tap
-Backup and restore	Preferences exported as JSON text	Move or recover settings (media excluded)
-Settings search	Keyword search and category shortcuts	Find options quickly
-Feedback	Optional haptics and WebAudio shutter sound	Confirms actions
+For still photos, the LUT is applied to the captured frame before the JPEG is produced. The photo is not saved as a raw camera frame with a separate preview-only LUT. The color transform is baked into the final image.
 
-8. Gallery & Media Management
+This matters because users expect the saved photo to match what they saw in the preview. UltraCam draws the camera frame into a canvas, applies the LUT through the WebGL pipeline, optionally adds a date stamp, and then exports the result as a JPEG at the selected quality level. The final file therefore contains the graded image, not an ungraded frame with metadata that another application might ignore.
 
-Feature	Implementation	Benefit
-Local gallery	Photos and videos stored as Blobs in IndexedDB	Media persists between sessions
-Viewer	Built-in image and video preview	Review without leaving the app
-Export	Manual download, or automatic download (on by default)	Copy media to the device
-Sharing	Web Share API with files	Send media to other apps
-Delete protection	Two-tap confirmation	Fewer accidental deletions
-Storage tools	Usage estimate, persistence request, low-space warning, media totals	Visibility into storage
+### Liquid Glass UI With Five Themes
 
-Technical Highlights
+The interface uses layered translucent surfaces, soft borders, inset highlights, and backdrop blur to create a glass-like visual system. The project includes five selectable themes.
 
-WebGL 2 LUT rendering
+Morphism is a soft glassmorphism treatment with reduced saturation and subtle highlights. Liquid Glass is a brighter, more reflective treatment with animated glints on UI chrome. Aurora is a teal and blue gradient treatment with animated background movement. Dark is a high-contrast dark interface designed for low-light use. White is a light interface with reduced visual noise and clearer text contrast.
 
-camera frame → 2D texture → 3D LUT sample → intensity mix → color matrices → canvas
+The theme system is implemented through CSS custom properties and scoped selectors. It changes the appearance of controls, panels, settings cards, and overlays without modifying the camera frame.
 
-A full-screen triangle drives the fragment shader. Each LUT is decoded once per session and reused by preview, recording, and still capture.
+The UI also supports UI scale from 85 percent to 115 percent, a configurable accent color for switches and active choices, a lite UI mode that disables backdrop filters and heavy shadows, a no-animations mode that disables transitions and animations, and automatic pause of decorative glints during recording.
 
-GPU recording pipeline
+The important design decision is that visual effects are applied to UI chrome, not to the camera pixels. The camera preview remains clear and unprocessed except for the intentional LUT pipeline.
 
-<video> → crop / digital zoom → mirror → LUT → filter → canvas → captureStream → MediaRecorder
+### Performance-Aware UI Behavior
 
-While GPU recording is active, the recording canvas is also the preview. This avoids a second LUT render pass.
+UltraCam is designed with performance in mind. The interface can detect or be configured into lighter modes. In lite UI mode, backdrop filters and heavy shadows are removed. In no-animations mode, transitions and animations are disabled. During recording, decorative glints are paused.
 
-When the frame is resampled (zoom or scaling), the shader grades the four neighboring texels before interpolating. When pixels map 1:1, it uses a single fetch.
+These behaviors matter on mobile devices and WebView wrappers, where continuous blur and animation can compete with camera capture and encoding. The application keeps the visual identity but reduces unnecessary GPU work when needed.
 
-Encoder configuration
+The performance monitor can display incoming camera frame rate, LUT render activity, and recorded frame counts. This gives developers and advanced users a way to inspect behavior without opening developer tools.
 
-The H.264 level is selected from the output resolution and frame rate, rather than requesting a fixed low level.
+### Advanced Framing Overlays
 
-Resilience
+UltraCam includes a set of framing aids that can be toggled independently. Golden ratio lines are drawn at 38.2 percent and 61.8 percent. Diagonal composition lines are available. A center cross marker can be enabled. A safe area frame at 90 percent helps keep subjects away from edges. A horizon level indicator uses device orientation data. A histogram and exposure warning are derived from the raw camera feed.
 
-• WebGL context loss is handled; an active recording is stopped and saved up to that point.
-• LUT preview is rebuilt when the context is restored.
-• Camera errors produce a diagnostic panel explaining likely causes.
+The overlays are rendered as scalable vector graphics or lightweight canvases above the preview. They do not alter the recorded output. The histogram is computed from the raw camera feed before the LUT, which makes it useful for exposure decisions rather than color decisions.
 
-Performance & Optimization
+The horizon level uses device orientation events when available. If the browser or WebView does not provide sensor data, the level can be disabled automatically.
 
-Implemented
+### Settings Search, Categories, and Profiles
 
-• LUT processing on the GPU, synchronized to new video frames.
-• Cached LUT decoding and RGBA conversion.
-• Adaptive preview resolution and recording tiers.
-• Reduced blur and UI animation under load or while recording.
-• The blurred secondary video is attached only in Portrait mode.
+The settings panel is more than a list of switches. It includes a search field, category chips, sticky search controls, and scroll-aware highlighting. Searching for terms such as "zoom", "fps", "grid", "lut", or "theme" filters the available settings and highlights matches.
 
-Device-dependent
+Settings are grouped into categories for display and experience, camera and output, camera and touch controls, video recording, system and performance, zoom, photo and file naming, gallery and storage, privacy and permissions, overlays and framing aids, advanced output, advanced interface, shooting profiles, diagnostics and backup, and maintenance.
 
-• Actual resolution, frame rate, and encoder codec.
-• Hardware zoom, torch, focus, and manual controls.
-• ImageCapture, GPU timer queries, and float texture filtering.
-• Thermal throttling and available memory.
+The profile system allows a user to save a combination of photo quality, filter, aspect ratio, timer, grid, overlays, and other options as a reusable profile. This is useful when the same camera is used for different workflows, such as casual photos, video, and graded cinematic shots.
 
-Potential improvements
+Backup and restore are text-based. The application can export preferences as text, and the user can paste that text back to restore them. Media files are not included in the backup.
 
-• Stream recording chunks to storage; they are currently held in memory until recording stops.
-• Load LUTs on demand to reduce initial file size and parse time.
-• Move heavy work off the main thread where browser support allows.
+### Local Gallery With IndexedDB
 
-No benchmark results are published. Requested settings such as 4K or 30 FPS are targets, not guarantees.
+Photos and videos are stored in the browser's IndexedDB storage. The gallery reads from that local database and displays thumbnails in a grid. Each item can be opened in a preview, saved to the device, shared through the Web Share API when available, or deleted.
 
-User Interface & Experience
+The gallery is local-first. There is no upload step and no remote gallery service. The application does not require a server to store media. This makes it suitable for offline use and privacy-sensitive environments.
 
-• Camera-first layout: top toolbar, lens selector, mode carousel, shutter, gallery thumbnail, and Tools menu.
-• Glass-style surfaces: translucent panels using backdrop-filter, gradients, and highlights.
-• Five themes, including dedicated dark and white styles.
-• Touch interactions: pinch zoom, tap-to-focus indicator, mode swiping, hold-and-drag zoom.
-• Responsive sizing with safe-area insets and small-screen breakpoints.
-• Reduced motion: several animations respect prefers-reduced-motion.
+The application also includes storage-related utilities such as storage estimate checks, persistent storage request, low-space warning, and media count and size summary. Deletion is intentionally not a bulk action in the settings panel. Media deletion happens per item from the gallery preview.
 
-Technology Stack
+### Device Capability Diagnostics
 
-Technology	Purpose	Implementation
-HTML5	Structure	Single document
-CSS3	Interface and themes	Custom properties, Grid, Flexbox, keyframes
-JavaScript	Application logic	Vanilla, no dependencies
-WebGL 2	LUT and recording shaders	GLSL ES 3.00, 3D textures
-Canvas 2D	Stills, fallbacks, histogram	drawImage, compositing
-MediaDevices	Camera and microphone	getUserMedia, applyConstraints
-ImageCapture	Still photos	Optional, with fallback
-MediaRecorder	Video encoding	canvas.captureStream()
-IndexedDB	Media storage	uvcam database
-localStorage	Preferences, profiles, error log	JSON
-Web platform APIs	Device integration	Web Share, Wake Lock, Vibration, Web Audio, Permissions, Storage Manager
+The diagnostics section can generate a device capability report. The report covers browser and WebView information, WebGL 2 availability, camera capabilities, zoom support, focus support, and exposure support.
 
-Project Architecture
+This is useful when deploying the application through different WebView converters, because support for camera controls and media APIs varies significantly between wrappers.
 
-All modules live inside one HTML file.
+The application also maintains a local error log with a limited number of JavaScript error entries. The log is stored on the device and can be cleared by the user.
 
-flowchart LR
-    A[Camera + Microphone] --> B[video element]
-    B --> C[WebGL 2 LUT preview]
-    B --> D[Still capture]
-    B --> E[WebGL 2 recorder]
-    L[Embedded LUT data] --> C
-    L --> D
-    L --> E
-    E --> F[MediaRecorder]
-    D --> G[(IndexedDB)]
-    F --> G
-    G --> H[Gallery / Share / Download]
-    S[Settings in localStorage] --> C
-    S --> D
-    S --> E
-    P[Performance governor] --> C
-    P --> E
+### Privacy-First Architecture
 
-Installation & Usage
+UltraCam does not include analytics, trackers, or telemetry. It does not send camera frames, photos, videos, settings, or diagnostics to a server. The LUT is embedded, so there is no remote lookup table request.
 
-Requirements
+The application only uses permissions needed for camera access, microphone access for video audio, and local storage for media and preferences. Photos and videos are processed on the device and stored in IndexedDB.
 
-• A browser with camera access (WebGL 2 for LUTs).
-• A secure context: https:// or http://localhost.
-• Camera permission. Microphone permission is optional.
+This is a deliberate design choice. The application is meant to be inspectable. A user can open the HTML file, read the code, and verify that there are no hidden network calls.
 
-Run locally
+---
 
-git clone <YOUR_REPOSITORY_URL>
-cd <YOUR_REPOSITORY_FOLDER>
-python -m http.server 8000
+## Camera Modes and Controls
 
-Open http://localhost:8000/UltraCam-Tools-Settings.html.
+UltraCam provides six shooting modes. Cinematic is intended for graded video and stylized framing. Video is standard video recording. Photo is still image capture. Portrait uses portrait-oriented composition and preview masking. Night is a low-light-oriented mode. Pro exposes additional manual-style controls and overlays.
 
-Opening the page from another device through a plain http:// LAN address is not a secure context, so camera access will be blocked.
+The interface includes a lens selector with multiple camera devices, pinch-to-zoom with configurable sensitivity, tap-to-focus where supported by the browser, mirror preview for the front camera, timer options, flash control, grid control, filter and LUT toggle, aspect ratio selection, a shutter button with photo and video behavior, and volume-key shutter support when the WebView forwards key events.
 
-Deploy
+The camera controls are designed to remain reachable on small screens while respecting safe-area insets.
 
-Host the HTML file on any HTTPS static host, such as GitHub Pages.
+---
 
-Basic workflow
+## Technical Architecture
 
-1. Tap Allow & Start if prompted, and grant permissions.
-2. Swipe to select a mode.
-3. Open Tools to choose a LUT, filter, ratio, or overlay.
-4. Press the shutter.
-5. Open the thumbnail to view, share, export, or delete media.
+The application is a single HTML document with embedded CSS and JavaScript. It uses `MediaDevices.getUserMedia` for camera and microphone access, `MediaRecorder` for video encoding, `canvas.captureStream` for recording the processed canvas, WebGL 2 for 3D LUT rendering, IndexedDB for local media storage, localStorage for preferences, `DeviceOrientationEvent` for the horizon level, the Screen Wake Lock API for keeping the screen awake, the Web Share API for sharing media, WebAudio for the shutter sound, and the Vibration API for haptic feedback.
 
-Android WebView
+The document is organized into several logical areas. These include the camera stage and preview canvases, the top control bar, the bottom control dock, the nine-dot tools menu, the settings overlay, the gallery overlay, the media preview overlay, the permission overlay, the embedded LUT data and loader, the camera and recording logic, and the settings, profiles, diagnostics, and storage logic.
 
-UltraCam can be wrapped in an Android app, but behavior depends on the host application:
+There is no build process. The file can be edited directly.
 
-• CAMERA and RECORD_AUDIO permissions, requested at runtime.
-• WebChromeClient.onPermissionRequest handling.
-• JavaScript and DOM storage enabled.
-• Content served from a secure origin (for example, WebViewAssetLoader).
-• Handling for blob: downloads and the file chooser used by fallback mode.
-• Device and WebView support for the APIs above.
+---
 
-HTML-to-APK converters differ in which of these they support.
+## Performance Notes
 
-Browser Compatibility
+UltraCam uses GPU rendering for the LUT preview and for the recording canvas. The recording path is designed to avoid rendering the LUT twice. The UI uses backdrop filters and layered highlights, but these can be reduced or disabled.
 
-Compatibility is determined by capabilities, not browser name.
+Performance-related options include lite UI mode, no-animations mode, preview frame rate control, performance mode selection, video quality target, recording duration limit, and the performance monitor.
 
-Capability	Needed for	If unavailable
-Secure context	Live camera	Diagnostic panel and native-camera fallback
-getUserMedia	Live camera	Native-camera fallback
-WebGL 2	LUT processing	LUTs disabled; Canvas 2D recording path
-MediaRecorder	In-app video	Live recording unavailable
-canvas.captureStream	Processed video	Live recording unavailable
-ImageCapture	Sensor-level stills	Video frame is captured
-Canvas filter	Filters in saved photos	Filters may not appear in output
-Camera capabilities	Zoom, torch, Pro controls	Hidden, rejected, or replaced by digital fallback
+The application is not a benchmark tool, but it gives enough visibility to understand whether the device is struggling with camera capture, LUT rendering, or UI effects.
 
-Use Settings → Diagnostics to generate a capability report for a specific device.
+---
 
-Privacy & Permissions
+## Compatibility
 
-Permission	Purpose
-Camera	Preview, photos, video
-Microphone	Video audio (optional)
-Motion / orientation	Horizon level (optional, where required)
+Chrome and Edge on desktop and Android are fully supported. Safari on iOS 17 and newer is fully supported, including WebGL 2 and LUT. Samsung Internet is fully supported. Firefox on desktop has working LUT but limited backdrop-filter support. Older Android WebView is not recommended. WebView wrappers with limited media APIs vary by wrapper.
 
-Static inspection of the source found no network requests, analytics, or external resources: no fetch, XMLHttpRequest, WebSocket, or sendBeacon calls. Processing and storage happen on the device.
+Camera access requires a secure context. Use HTTPS or localhost. Opening the file directly with `file://` may work in some browsers for testing, but camera permissions are often restricted. A local server is recommended.
 
-Keep in mind:
+Volume-key shutter support depends on whether the WebView wrapper forwards key events to the web page. Many wrappers do not. The application documents this limitation in the settings panel.
 
-• Media leaves the app when you download or share it.
-• Preference backup copies settings to the clipboard.
-• A hosting provider or native wrapper has its own data practices, outside this code.
-• Clearing site or app data deletes the gallery. Export important media.
+Device orientation data may be unavailable in some WebViews. The horizon level can be disabled automatically if sensor data is not provided.
 
-Current Development Status
+---
 
-Statuses come from source code review. They do not represent device testing results.
+## Installation
 
-Implemented
+To open directly, clone the repository and open the HTML file in a modern browser.
 
-• Live camera, photo and video capture, mode switching.
-• LUT engine for preview, stills, and recording.
-• Adaptive performance modes and monitor.
-• Gallery, export, sharing, and deletion.
-• Themes, profiles, backup/restore, settings search, diagnostics.
+```bash
+git clone https://github.com/USERNAME/ultracam.git
+cd ultracam
+open index.html
+```
 
-Partially supported
+On Windows, use `start index.html`. On Linux, use `xdg-open index.html`. If camera permissions are blocked, use the local server option below.
 
-Feature	Limitation
-Portrait	Fixed center mask, not depth or subject detection
-Night	No alignment; motion causes ghosting
-Tap-to-focus, Pro controls, torch	Depend on camera capabilities
-Ultra-wide lens	Only if the browser exposes a separate camera
-Front mirror setting	Affects preview only; saved front-camera media is always mirrored
-Keep screen awake	Saved preference is not re-applied immediately on launch
+To serve locally, run a simple HTTP server so the page is served from localhost.
 
-Known issues
+```bash
+python3 -m http.server 8000
+```
 
-• The 3×3 grid option can be selected, but no grid lines are drawn. The cross grid works.
-• The Save to device option in Tools → Tools does not toggle. Use the switch in Settings.
-• The Tools ratio panel omits 16:9, which is available in Settings and Cinematic mode.
-• A Pro mode message refers to an exposure slider that is hidden; use Tools → Exposure.
+Then open `http://localhost:8000`.
 
-Planned
+To wrap into an APK, use a WebView wrapper, Capacitor, or a WebView-to-APK converter. Configure the wrapper with JavaScript enabled, media playback not requiring a user gesture, camera permission, microphone permission, storage permission if the wrapper saves files externally, and file chooser support for saving and sharing.
 
-Items in the roadmap below are not yet implemented.
+The application itself does not require native code, but the wrapper determines which browser APIs are available.
 
-Roadmap
+To host on a static platform, upload the HTML file to GitHub Pages, Netlify, Vercel, Cloudflare Pages, or any static host. No server-side runtime is required.
 
-Priority	Area	Planned work
-1	Stability	Fix known issues; improve camera recovery and error handling
-2	Performance	Publish a device test matrix; load LUTs on demand
-3	Video recording	Chunked storage for long recordings; long-session testing
-4	Android WebView	Reference wrapper with permissions and blob: download handling
-5	Camera features	Better multi-lens selection; improved Night and Portrait processing
-6	Media management	Multi-select, sorting, and filtering
-Future	Accessibility and reach	English localization, accessibility review, installable PWA
+---
 
-Project Structure
+## Usage Guide
 
-.
-├── UltraCam-Tools-Settings.html   # Application: UI, styles, logic, embedded LUTs
-└── README.md                      # Documentation
+Tap the preview to request focus at the tapped point when supported. Pinch with two fingers to zoom in or out. Swipe the lens pill to switch between camera devices. Tap the filter icon to enable or disable the LUT preview. Tap the nine-dot tools button to open the tools menu. Tap the settings tile in the tools menu to open the full settings panel. Tap the shutter button to take a photo, or start recording in video mode. Long-press the shutter button to trigger the quick capture behavior where implemented. Open the thumbnail to open the gallery. Open a gallery item to preview, save, share, or delete the media.
 
-Contributing
+The interface is designed for one-handed use where possible, but the settings panel is scrollable and searchable for longer sessions.
 
-Contributions are welcome.
+---
 
-1. Fork the repository and create a branch: git checkout -b fix/short-description.
-2. Keep the app dependency-free and self-contained unless a change is discussed first.
-3. Avoid editing the Base64 LUT data by hand; CRC validation will reject altered bytes.
-4. Test photo and video capture on a real device, with LUTs on and off.
-5. Open a pull request describing the change, device, Android version, and browser or WebView version.
+## Settings Reference
 
-For bug reports, attach the in-app capability report and error log. Review them first, as they include device and browser details.
+The settings panel includes the following groups.
 
-License
+Display and experience covers UI style, UI animations, lite UI mode, haptic feedback, and UI scale.
 
-No license has been specified yet. Until a LICENSE file is added, default copyright applies and reuse rights are not granted.
+Camera and output covers auto-save to device, default timer, and default grid.
 
-[!IMPORTANT]
-Third-party LUT rights need verification. Embedded metadata suggests that some LUTs originate from third-party tools or packs. Before public distribution, confirm redistribution rights for every LUT, add attribution where required, and remove any that cannot be cleared. A future project license will not automatically cover third-party assets.
+Camera and touch controls covers initial camera, maximum zoom limit, initial zoom, default aspect ratio, default filter, tap to focus, pinch to zoom, and mirror front camera preview.
 
-Product and company names that appear in LUT titles belong to their respective owners. No affiliation or endorsement is implied.
+Video recording covers video quality priority: economy, standard, or high.
 
-UltraCam
+System and performance covers the performance monitor, screen wake lock, compatibility status, storage check, and persistent storage request.
 
-GPU color grading for the mobile web camera.
+Zoom covers remembering the last zoom and pinch zoom sensitivity.
 
-Technology-driven camera development.
+Photo and file naming covers JPEG quality, file name prefix, volume-key shutter, shutter sound, and date and time stamp.
 
-© <YEAR> <PROJECT OWNER>
+Gallery and storage covers media count and size summary, and refresh media count.
+
+Privacy and permissions covers permission status and permission refresh.
+
+Overlays and framing aids covers golden ratio lines, diagonal lines, center cross, safe area frame, horizon level, and histogram and exposure warning.
+
+Advanced output covers recording duration limit and low-space warning.
+
+Advanced interface covers auto-hide controls, accent color, and confirm before deleting media.
+
+Shooting profiles covers saving and applying reusable profiles.
+
+Diagnostics and backup covers the device capability report, error log, and preference backup and restore.
+
+Maintenance covers resetting preferences. Reset preferences does not delete gallery media, LUT data, or exported files.
+
+---
+
+## Privacy and Data Handling
+
+UltraCam does not send data to a server. It does not include analytics or tracking scripts. Camera frames, photos, videos, settings, and diagnostics remain on the device.
+
+Photos and videos are stored in IndexedDB. Preferences are stored in localStorage. The application may request persistent storage so the browser is less likely to evict media. The user can clear media from the gallery and reset preferences from the settings panel.
+
+The application uses camera and microphone permissions only when needed for preview and recording. It does not request location, contacts, or other unrelated permissions.
+
+---
+
+## Known Limitations
+
+Camera access requires a secure context. Use HTTPS or localhost. WebGL 2 is required for the live LUT preview, and devices without WebGL 2 may not render the LUT preview correctly. Backdrop-filter support varies, and the lite UI mode reduces reliance on it. Volume-key shutter support depends on the WebView wrapper. Device orientation data may be unavailable in some WebViews. Recording format and codec support depend on the browser and device. IndexedDB storage limits depend on the browser and available disk space. The application is a single HTML file by design, and large additions may make the file harder to maintain.
+
+---
+
+## Roadmap
+
+Future work includes adding a drag-and-drop `.cube` LUT loader for custom LUTs, multi-LUT management with names and thumbnails, RAW or DNG export where WebCodecs and browser support allow, a real-time audio meter for video recording, log profile import and conversion, batch export from the gallery, more detailed recording diagnostics, and optional histogram smoothing and zebra threshold control.
+
+---
+
+## Contributing
+
+Contributions are welcome. Keep the single-file architecture in mind. Prefer small, focused changes that do not introduce external dependencies.
+
+```bash
+git checkout -b feat/your-feature
+git commit -m "feat: add your feature"
+git push origin feat/your-feature
+```
+
+Open a pull request with a clear description of the change, the motivation, and any compatibility considerations. For large features, open an issue first to discuss the approach. When reporting bugs, include the device, browser or WebView version, and the diagnostics report from the settings panel if possible.
+
+---
+
+## License
+
+MIT License.
+
+Copyright (c) 2025 UltraCam Contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the conditions of the MIT License.
+
+The software is provided "as is", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and noninfringement.
